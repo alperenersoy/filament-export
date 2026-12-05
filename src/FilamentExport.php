@@ -33,6 +33,10 @@ use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\HtmlString;
+use OpenSpout\Common\Entity\Cell;
+use OpenSpout\Common\Entity\Cell\EmptyCell;
+use OpenSpout\Common\Entity\Cell\StringCell;
+use OpenSpout\Common\Entity\Row;
 use Spatie\SimpleExcel\SimpleExcelWriter;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
@@ -133,7 +137,9 @@ class FilamentExport
         }
 
         return response()->streamDownload(function () {
-            $headers = $this->getAllColumns()->map(fn ($column) => ($column->getLabel() instanceof HtmlString ? strip_tags($column->getLabel()) : $column->getLabel()))->toArray();
+            $headers = $this->getAllColumns()
+                ->map(fn($column) => static::neutralizeFormulaPrefix((string) ($column->getLabel() instanceof HtmlString ? strip_tags($column->getLabel()) : $column->getLabel())))
+                ->toArray();
 
             $stream = SimpleExcelWriter::streamDownload("{$this->getFileName()}.{$this->getFormat()}", $this->getFormat(), delimiter: $this->getCsvDelimiter());
 
@@ -142,7 +148,16 @@ class FilamentExport
             }
 
             $stream->addHeader($headers);
-            $stream->addRows($this->getRows());
+
+            $rows = $this->getRows();
+
+            if ($this->getFormat() === 'xlsx') {
+                $rows = $rows->map(fn(array $row) => new Row(array_map(fn($value) => static::toSafeExcelCell((string) $value), $row)));
+            } else {
+                $rows = $rows->map(fn(array $row) => array_map(fn($value) => static::neutralizeFormulaPrefix((string) $value), $row));
+            }
+
+            $stream->addRows($rows);
 
             $stream->close();
         }, "{$this->getFileName()}.{$this->getFormat()}");
@@ -416,5 +431,23 @@ class FilamentExport
         }
 
         return $state;
+    }
+
+    private static function neutralizeFormulaPrefix(string $value): string
+    {
+        if ($value === '' || is_numeric($value)) {
+            return $value;
+        }
+
+        if (in_array($value[0], ['=', '+', '-', '@'], true)) {
+            return "'" . $value;
+        }
+
+        return $value;
+    }
+
+    private static function toSafeExcelCell(string $value): Cell
+    {
+        return $value === '' ? new EmptyCell(null, null) : new StringCell($value, null);
     }
 }
