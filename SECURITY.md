@@ -2,12 +2,14 @@
 
 ## Supported Versions
 
-Only the latest release of this package receives security fixes.
+Security fixes are released for the latest release of each version line below.
 
-| Version | Supported |
-|---------|-----------|
-| 5.x     | ✅        |
-| < 5.0   | ❌        |
+| Version | Supported              |
+|---------|------------------------|
+| 5.x     | ✅                     |
+| 4.x     | ✅                     |
+| 3.x     | Security fixes only    |
+| 0.3.x   | Security fixes only    |
 
 ## Reporting a Vulnerability
 
