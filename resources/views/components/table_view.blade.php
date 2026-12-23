@@ -37,7 +37,7 @@
 
     
     if (shouldPrint) {
-        window.printHTML(`{!! $printContent !!}`, '{{ $statePath }}', '{{ $uniqueActionId }}');
+        window.printHTML({{ \Illuminate\Support\Js::from($printContent) }}, '{{ $statePath }}', '{{ $uniqueActionId }}');
     }
     "
     x-on:keydown.window.escape.capture="isOpen = false"
