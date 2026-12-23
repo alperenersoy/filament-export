@@ -42,7 +42,7 @@ $wire.on('close-preview-modal-{{ $getUniqueActionId() }}', () => { isOpen = fals
         array_key_exists('table_view', $data) &&
         $data['table_view'] == 'print-' . $getUniqueActionId())
         <script>
-            printHTML(`{!! $this->printHTML !!}`, '{{ $getStatePath() }}', '{{ $getUniqueActionId() }}');
+            printHTML(@json($this->printHTML), '{{ $getStatePath() }}', '{{ $getUniqueActionId() }}');
         </script>
     @endif
     @if ($shouldRefresh())

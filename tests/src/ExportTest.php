@@ -159,3 +159,22 @@ it('can call bulk action on relation manager', function () {
         ->callTableBulkAction('export', $user->posts)
         ->assertSuccessful();
 });
+
+it('passes print html to javascript as an encoded string', function (string $payload) {
+    Post::factory()->create(['title' => $payload]);
+
+    $component = livewire(ListPosts::class)->mountTableAction('export');
+
+    preg_match('/print-table-([\w-]+)/', $component->lastRenderedDom, $actionId);
+
+    $component->set('mountedTableActionData.table_view', "print-{$actionId[1]}");
+
+    expect(preg_match('/printHTML\(("[^"]*"), /', $component->lastRenderedDom, $argument))->toBe(1);
+    expect(json_decode($argument[1]))
+        ->toStartWith('<!DOCTYPE html>')
+        ->toContain($payload);
+})->with([
+    'expression' => ['${alert(1)}'],
+    'backtick' => ['`+alert(1)+`'],
+    'hex escape' => ['\x3cimg src=x onerror=alert(1)\x3e'],
+]);
