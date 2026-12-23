@@ -215,6 +215,6 @@ class TableView extends Component
 
     public function getPrintHTML(): string
     {
-        return htmlentities($this->printHTML);
+        return $this->printHTML;
     }
 }
